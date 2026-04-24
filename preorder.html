@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .product-description {
+      background-color: #e8f5e9;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      border-left: 4px solid #4CAF50;
+    }
+
+    .product-description h3 {
+      margin-top: 0;
+      color: #2e7d32;
+    }
+
+    .product-description p {
+      margin-bottom: 0;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+
+  <!-- Product Description -->
+  <div class="product-description">
+    <h3>Product: Olfactory Inhalation Kit (OINK)</h3>
+    <p>The Olfactory Inhalation Kit (OINK) is inspired by the traditional Filipino remedy of tuob. It is designed to produce a gentle and comforting herbal steam for inhalation at a consistent temperature. Although not a cure, it effectively aids in bringing relief to the user's nasal passages.</p>
+  </div>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Customer Name:</label>
+    <input type="text" id="name">
+
+    <label>Product Name:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="OINK with Herbal Packs">OINK (with Herbal Packs) - ₱267</option>
+      <option value="OINK Kit only">OINK (Kit only) - ₱200</option>
+      <option value="Herbal Pack Refills">Herbal Pack Refills - ₱67</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity" min="1">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address" placeholder="Enter delivery address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms and conditions
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // Product prices (for reference)
+  const productPrices = {
+    "OINK with Herbal Packs": 267,
+    "OINK Kit only": 200,
+    "Herbal Pack Refills": 67
+  };
+
+  // COOKIE FUNCTIONS (based on W3Schools)
+  function setCookie(name, value, maxAge) {
+    // Set cookie with expiration
+    const d = new Date();
+    d.setTime(d.getTime() + (maxAge * 1000));
+    const expires = "expires=" + d.toUTCString();
+    document.cookie = name + "=" + value + ";" + expires + ";path=/";
+  }
+
+  function getCookie(name) {
+    // Retrieve cookie value
+    const nameEQ = name + "=";
+    const ca = document.cookie.split(';');
+    for(let i = 0; i < ca.length; i++) {
+      let c = ca[i];
+      while (c.charAt(0) === ' ') {
+        c = c.substring(1, c.length);
+      }
+      if (c.indexOf(nameEQ) === 0) {
+        return c.substring(nameEQ.length, c.length);
+      }
+    }
+    return null;
+  }
+
+  function deleteCookie(name) {
+    // Remove cookie by setting past expiration
+    document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/";
+  }
+
+  // VALIDATION FUNCTION
+  function validateForm() {
+    const errors = [];
+    
+    // Get form values
+    const name = document.getElementById("name").value.trim();
+    const variant = document.getElementById("variant").value;
+    const quantity = document.getElementById("quantity").value;
+    const pickup = document.getElementById("pickup").value;
+    const address = document.getElementById("address").value.trim();
+    const terms = document.getElementById("terms").checked;
+
+    // Validate Customer Name
+    if (!name) {
+      errors.push("Customer Name");
+    }
+
+    // Validate Product Name
+    if (!variant) {
+      errors.push("Product Name");
+    }
+
+    // Validate Quantity
+    if (!quantity || parseInt(quantity) <= 0) {
+      errors.push("Quantity");
+    }
+
+    // Validate Pickup Method
+    if (!pickup) {
+      errors.push("Pickup Method");
+    }
+
+    // Validate Address (required only if Delivery is selected)
+    if (pickup === "Delivery" && !address) {
+      errors.push("Address");
+    }
+
+    // Validate Terms
+    if (!terms) {
+      errors.push("Terms and Conditions");
+    }
+
+    return errors;
+  }
+
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    // Get values
+    const name = document.getElementById("name").value.trim();
+    const variant = document.getElementById("variant").value;
+    const quantity = document.getElementById("quantity").value;
+    const pickup = document.getElementById("pickup").value;
+    const address = document.getElementById("address").value.trim();
+    const terms = document.getElementById("terms").checked;
+
+    // Validation
+    const errors = validateForm();
+    
+    if (errors.length > 0) {
+      const errorMsg = "The following fields cannot be empty: " + errors.join(", ");
+      document.getElementById("errorMsg").innerHTML = errorMsg;
+      return false;
+    }
+
+    // Store Customer Name using cookies (expires in 7 days)
+    setCookie("customerName", name, 7 * 24 * 60 * 60);
+
+    // Store Product, Quantity, Pickup Method, and Address using localStorage
+    const orderData = {
+      product: variant,
+      quantity: parseInt(quantity),
+      pickupMethod: pickup,
+      address: pickup === "Delivery" ? address : "N/A (Meetup)",
+      price: productPrices[variant],
+      totalAmount: productPrices[variant] * parseInt(quantity)
+    };
+
+    localStorage.setItem("orderData", JSON.stringify(orderData));
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+  }
+
+  // LOAD PREVIOUS ORDER
+  function loadPreviousOrder() {
+    const errorDiv = document.getElementById("errorMsg");
+    errorDiv.innerHTML = "";
+
+    // Retrieve customer name from cookie
+    const customerName = getCookie("customerName");
+    
+    // Retrieve order data from localStorage
+    const orderDataStr = localStorage.getItem("orderData");
+
+    // If no data found
+    if (!customerName && !orderDataStr) {
+      errorDiv.innerHTML = "No previous order data";
+      return;
+    }
+
+    // Populate fields
+    if (customerName) {
+      document.getElementById("name").value = customerName;
+    }
+
+    if (orderDataStr) {
+      const orderData = JSON.parse(orderDataStr);
+      document.getElementById("variant").value = orderData.product || "";
+      document.getElementById("quantity").value = orderData.quantity || "";
+      document.getElementById("pickup").value = orderData.pickupMethod || "";
+      document.getElementById("address").value = orderData.pickupMethod === "Delivery" ? orderData.address : "";
+    }
+
+    errorDiv.innerHTML = "Previous order loaded successfully!";
+    errorDiv.style.color = "green";
+  }
+
+  // Show/hide address field based on pickup method
+  document.getElementById("pickup").addEventListener("change", function() {
+    const addressLabel = document.querySelector('label[for="address"]');
+    const addressInput = document.getElementById("address");
+    if (this.value === "Delivery") {
+      addressInput.style.display = "block";
+      addressInput.parentElement.style.display = "block";
+    } else {
+      addressInput.style.display = "none";
+      addressInput.parentElement.style.display = "none";
+    }
+  });
+
+</script>
+
+</body>
+</html>

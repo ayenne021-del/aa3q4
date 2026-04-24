@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Summary</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #4CAF50;
+      text-align: center;
+    }
+
+    .summary-item {
+      margin: 15px 0;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 5px;
+    }
+
+    .summary-item label {
+      font-weight: bold;
+      display: block;
+      color: #333;
+    }
+
+    .summary-item span {
+      display: block;
+      margin-top: 5px;
+      color: #666;
+    }
+
+    .total {
+      font-size: 1.2em;
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .thank-you {
+      text-align: center;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #e8f5e9;
+      border-radius: 5px;
+      color: #2e7d32;
+    }
+
+    .back-button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 20px;
+      background-color: #2196F3;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .back-button:hover {
+      background-color: #1976D2;
+    }
+
+    .no-data {
+      text-align: center;
+      color: red;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Order Summary</h2>
+
+  <div id="summaryContent">
+    <!-- Order details will be populated here -->
+  </div>
+
+  <div class="thank-you">
+    Thank you for your pre-order! We look forward to serving you.
+  </div>
+
+  <button class="back-button" onclick="window.location.href='preorder.html'">Place Another Order</button>
+</div>
+
+<script>
+  // COOKIE FUNCTION (based on W3Schools)
+  function getCookie(name) {
+    const nameEQ = name + "=";
+    const ca = document.cookie.split(';');
+    for(let i = 0; i < ca.length; i++) {
+      let c = ca[i];
+      while (c.charAt(0) === ' ') {
+        c = c.substring(1, c.length);
+      }
+      if (c.indexOf(nameEQ) === 0) {
+        return c.substring(nameEQ.length, c.length);
+      }
+    }
+    return null;
+  }
+
+  // Display order summary
+  function displaySummary() {
+    const summaryContent = document.getElementById("summaryContent");
+    
+    // Get customer name from cookie
+    const customerName = getCookie("customerName");
+    
+    // Get order data from localStorage
+    const orderDataStr = localStorage.getItem("orderData");
+    
+    // Check if data exists
+    if (!customerName && !orderDataStr) {
+      summaryContent.innerHTML = '<div class="no-data">No order data found. Please place an order first.</div>';
+      return;
+    }
+
+    // Parse order data
+    let orderData = {};
+    if (orderDataStr) {
+      orderData = JSON.parse(orderDataStr);
+    }
+
+    // Build summary HTML
+    let html = '';
+    
+    // Customer Name
+    if (customerName) {
+      html += `
+        <div class="summary-item">
+          <label>Customer Name:</label>
+          <span>${customerName}</span>
+        </div>
+      `;
+    }
+
+    // Product Name
+    if (orderData.product) {
+      html += `
+        <div class="summary-item">
+          <label>Product Name:</label>
+          <span>${orderData.product}</span>
+        </div>
+      `;
+    }
+
+    // Quantity
+    if (orderData.quantity) {
+      html += `
+        <div class="summary-item">
+          <label>Quantity:</label>
+          <span>${orderData.quantity}</span>
+        </div>
+      `;
+    }
+
+    // Total Amount
+    if (orderData.totalAmount) {
+      html += `
+        <div class="summary-item total">
+          <label>Total Amount:</label>
+          <span>₱${orderData.totalAmount.toFixed(2)}</span>
+        </div>
+      `;
+    }
+
+    // Pickup Method
+    if (orderData.pickupMethod) {
+      html += `
+        <div class="summary-item">
+          <label>Pickup Method:</label>
+          <span>${orderData.pickupMethod}</span>
+        </div>
+      `;
+    }
+
+    // Address (if applicable)
+    if (orderData.address && orderData.address !== "N/A (Meetup)") {
+      html += `
+        <div class="summary-item">
+          <label>Delivery Address:</label>
+          <span>${orderData.address}</span>
+        </div>
+      `;
+    } else if (orderData.pickupMethod === "Meetup") {
+      html += `
+        <div class="summary-item">
+          <label>Address:</label>
+          <span>Meetup - Address will be provided upon confirmation</span>
+        </div>
+      `;
+    }
+
+    summaryContent.innerHTML = html;
+  }
+
+  // Run on page load
+  displaySummary();
+</script>
+
+</body>
+</html>
